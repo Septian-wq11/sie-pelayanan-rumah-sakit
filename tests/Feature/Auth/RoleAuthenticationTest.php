@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\DimDiagnosis;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Tests\TestCase;
 
 class RoleAuthenticationTest extends TestCase
@@ -69,6 +71,35 @@ class RoleAuthenticationTest extends TestCase
         $this->actingAs($executive)
             ->get('/admin/dashboard')
             ->assertStatus(403);
+    }
+
+    public function test_executive_can_search_the_clinical_drg_dictionary(): void
+    {
+        $executive = User::factory()->create([
+            'role' => 'executive',
+        ]);
+        DimDiagnosis::create([
+            'kode_drg' => '100',
+            'name_diagnosis' => 'Diagnosis yang dicari',
+            'keterangan_indonesia' => 'Keterangan klinis',
+        ]);
+        DimDiagnosis::create([
+            'kode_drg' => '200',
+            'name_diagnosis' => 'Diagnosis lain',
+            'keterangan_indonesia' => null,
+        ]);
+
+        $response = $this->actingAs($executive)
+            ->get('/dashboard?tab=diagnosis&search_diagnosis=100');
+
+        $response->assertOk()
+            ->assertSee('Kamus Klinis Diagnosis (DRG)')
+            ->assertSee('Diagnosis yang dicari')
+            ->assertViewHas('clinicalDiagnoses', function (LengthAwarePaginator $diagnoses): bool {
+                return $diagnoses->count() === 1
+                    && $diagnoses->first()->kode_drg === '100';
+            })
+            ->assertDontSee('Tambah Diagnosis DRG Baru');
     }
 
     public function test_admin_can_access_admin_dashboard_and_preview_executive_dashboard(): void

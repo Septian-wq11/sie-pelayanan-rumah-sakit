@@ -4,17 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\DimDiagnosis;
 use App\Models\DimRumahSakit;
+use App\Models\FactPelayananInpatient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
     /**
-     * Tampilkan halaman utama Dashboard Eksekutif (Tab 1 & Tab 2).
+     * Tampilkan halaman utama Dashboard Eksekutif.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
         $cities = DimRumahSakit::query()
             ->selectRaw('DISTINCT TRIM(provider_city) as provider_city')
@@ -26,9 +28,25 @@ class DashboardController extends Controller
             ->orderBy('kode_drg')
             ->get();
 
+        $searchDiagnosis = trim((string) $request->query('search_diagnosis', ''));
+        $clinicalDiagnoses = DimDiagnosis::query()
+            ->when($searchDiagnosis !== '', function ($query) use ($searchDiagnosis) {
+                $query->where(function ($subQuery) use ($searchDiagnosis) {
+                    $subQuery->where('kode_drg', 'like', "%{$searchDiagnosis}%")
+                        ->orWhere('name_diagnosis', 'like', "%{$searchDiagnosis}%")
+                        ->orWhere('keterangan_indonesia', 'like', "%{$searchDiagnosis}%");
+                });
+            })
+            ->orderBy('kode_drg')
+            ->paginate(10, ['*'], 'diag_page')
+            ->appends(['tab' => 'diagnosis', 'search_diagnosis' => $searchDiagnosis]);
+
         return view('dashboard', [
             'cities' => $cities,
             'diagnoses' => $diagnoses,
+            'clinicalDiagnoses' => $clinicalDiagnoses,
+            'searchDiagnosis' => $searchDiagnosis,
+            'activeTab' => $request->query('tab') === 'diagnosis' ? 'diagnosis' : 'analytics',
         ]);
     }
 
@@ -306,7 +324,19 @@ class DashboardController extends Controller
                 'cities' => $whatIfCityRows,
                 'hospitals' => $hospitalRows,
             ],
+            'data_updated_at' => $this->latestDataUpdate(),
         ]);
+    }
+
+    private function latestDataUpdate(): ?string
+    {
+        $latestUpdate = collect([
+            DimRumahSakit::max('updated_at'),
+            DimDiagnosis::max('updated_at'),
+            FactPelayananInpatient::max('updated_at'),
+        ])->filter()->max();
+
+        return $latestUpdate ? Carbon::parse((string) $latestUpdate)->toIso8601String() : null;
     }
 
     /**

@@ -122,12 +122,31 @@
             <div class="mt-8 pt-4 border-t border-[#A3C6BE]/20 text-[12px] text-[#A3C6BE]">
                 <p class="font-medium text-white">Cakupan Aktif</p>
                 <p id="activeScopeLabel" class="mt-0.5 leading-relaxed">Seluruh Wilayah NY • Semua Diagnosis</p>
+
+                <div class="mt-4 border-t border-[#A3C6BE]/20 pt-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="font-medium text-white">Pembaruan Data</p>
+                        <button
+                            id="refreshDashboardBtn"
+                            type="button"
+                            onclick="fetchDashboardData()"
+                            class="inline-flex h-7 items-center gap-1 rounded-md border border-[#A3C6BE]/35 px-2 text-[10px] font-semibold text-white hover:bg-white/10 transition-colors disabled:cursor-wait disabled:opacity-60"
+                            aria-label="Refresh data dashboard"
+                        >
+                            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7v5h-5M4 17v-5h5m10-1a7 7 0 0 0-12.2-4.7L4 8m16 8-2.8 2.7A7 7 0 0 1 5 13" />
+                            </svg>
+                            Refresh
+                        </button>
+                    </div>
+                    <p id="dataUpdateStatus" class="mt-1 text-[10px] leading-relaxed text-[#A3C6BE]" role="status" aria-live="polite">Memuat status data...</p>
+                </div>
             </div>
         </aside>
 
         <div class="min-w-0 flex-1 flex flex-col">
             {{-- Header Atas --}}
-            <header class="bg-white border-b border-[#E6DEC8] sticky top-0 z-30">
+            <header class="bg-white border-b border-[#E6DEC8]">
                 <div class="px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
                     <div>
                         <p class="text-[12px] font-medium text-[#2F4F4A]">
@@ -161,7 +180,7 @@
                 </div>
 
                 {{-- Navigasi Tab Utama --}}
-                <nav class="px-6 flex items-center gap-7 border-t border-[#E6DEC8] bg-[#FAF6EE]/70" aria-label="Navigasi Dashboard">
+                <nav class="px-6 flex flex-wrap items-center gap-x-6 border-t border-[#E6DEC8] bg-[#FAF6EE]" aria-label="Navigasi Dashboard">
                     <button
                         type="button"
                         id="tabBtn1"
@@ -178,13 +197,21 @@
                     >
                         Tab 2: Simulasi What-If &amp; Disparitas Tarif
                     </button>
+                    <button
+                        type="button"
+                        id="tabBtn3"
+                        onclick="switchTab(3)"
+                        class="py-3 text-[13px] font-medium border-b-2 border-transparent text-[#2F4F4A] hover:text-[#1F3632] transition-colors"
+                    >
+                        Tab 3: Kamus Klinis Diagnosis (DRG)
+                    </button>
                 </nav>
             </header>
 
             {{-- Area Konten Utama --}}
             <main class="flex-1 p-5 sm:p-6 space-y-5 overflow-x-hidden">
-                {{-- Stepper Horizontal Ringkas Panduan Alur Filter --}}
-                <section class="rounded-xl bg-white border border-[#E6DEC8] shadow-[0_1px_3px_rgba(47,79,74,0.06)] px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+                {{-- Petunjuk Tab 1: Ringkasan Eksekutif & Sebaran --}}
+                <section id="guidePanel1" class="rounded-xl bg-white border border-[#E6DEC8] shadow-[0_1px_3px_rgba(47,79,74,0.06)] px-5 py-3 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-[#2F4F4A]">
                         <span class="inline-flex items-center gap-2">
                             <span class="w-5 h-5 rounded-full bg-[#A3C6BE]/35 text-[#1F3632] font-semibold inline-flex items-center justify-center text-[11px]">1</span>
@@ -209,6 +236,22 @@
                     <span id="loadingIndicator" class="hidden text-[12px] font-medium text-[#D47A1C]">
                         Memuat data...
                     </span>
+                </section>
+
+                {{-- Petunjuk Tab 2: Simulasi What-If & Disparitas Tarif --}}
+                <section id="guidePanel2" class="hidden rounded-xl bg-white border border-[#E6DEC8] shadow-[0_1px_3px_rgba(47,79,74,0.06)] px-5 py-3">
+                    <p class="text-[12px] font-semibold text-[#1F3632]">Petunjuk Simulasi What-If</p>
+                    <p class="mt-1 text-[12px] leading-relaxed text-[#2F4F4A]">
+                        Geser persentase kenaikan volume pasien (0–50%) untuk melihat proyeksi pasien dan tagihan. Bandingkan grafik per kota dan korelasi tagihan-pembayaran, lalu gunakan tabel analisis disparitas untuk membandingkan rincian setiap rumah sakit.
+                    </p>
+                </section>
+
+                {{-- Petunjuk Tab 3: Kamus Klinis Diagnosis --}}
+                <section id="guidePanel3" class="hidden rounded-xl bg-white border border-[#E6DEC8] shadow-[0_1px_3px_rgba(47,79,74,0.06)] px-5 py-3">
+                    <p class="text-[12px] font-semibold text-[#1F3632]">Petunjuk Kamus Klinis Diagnosis (DRG)</p>
+                    <p class="mt-1 text-[12px] leading-relaxed text-[#2F4F4A]">
+                        Masukkan kode DRG, nama diagnosis, atau keterangan klinis pada kolom pencarian lalu pilih Cari. Gunakan navigasi halaman di bagian bawah tabel untuk melihat entri lainnya; kamus ini tersedia untuk pencarian dan referensi.
+                    </p>
                 </section>
 
                 {{-- ========================================================= --}}
@@ -481,7 +524,7 @@
 
                         <div class="overflow-x-auto max-h-[420px]">
                             <table class="min-w-full divide-y divide-[#E6DEC8] text-left">
-                                <thead class="bg-[#A3C6BE]/25 text-[#1F3632] sticky top-0 z-10">
+                                <thead class="bg-[#A3C6BE] text-[#1F3632] sticky top-0 z-10">
                                     <tr>
                                         <th scope="col" class="px-4 py-3 text-[12px] font-semibold">Nama Rumah Sakit</th>
                                         <th scope="col" class="px-4 py-3 text-[12px] font-semibold">Kota</th>
@@ -508,6 +551,85 @@
                         </div>
                     </section>
                 </div>
+
+                {{-- ========================================================= --}}
+                {{-- TAB 3: Kamus Klinis Diagnosis (DRG)                       --}}
+                {{-- ========================================================= --}}
+                <div id="tabPanel3" class="hidden space-y-5">
+                    <section class="rounded-xl bg-white border border-[#E6DEC8] shadow-[0_1px_3px_rgba(47,79,74,0.06)] overflow-hidden">
+                        <div class="px-5 py-4 border-b border-[#E6DEC8] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <h2 class="text-[15px] font-semibold text-[#1F3632]">
+                                Kamus Klinis Diagnosis Bahasa Indonesia
+                            </h2>
+
+                            <form method="GET" action="{{ route('dashboard') }}" class="flex items-center gap-2">
+                                <input type="hidden" name="tab" value="diagnosis" />
+                                <input
+                                    type="text"
+                                    name="search_diagnosis"
+                                    value="{{ $searchDiagnosis }}"
+                                    placeholder="Cari kode DRG / nama..."
+                                    class="w-48 sm:w-56 h-9 rounded-lg border border-[#E6DEC8] bg-[#FAF6EE]/50 px-3 text-[12.5px] text-[#1F3632] focus:border-[#D47A1C] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#D47A1C]"
+                                />
+                                <button
+                                    type="submit"
+                                    class="h-9 rounded-lg bg-[#2F4F4A] px-3.5 text-[12px] font-semibold text-white hover:bg-[#1F3632]"
+                                >
+                                    Cari
+                                </button>
+                                @if ($searchDiagnosis !== '')
+                                    <a
+                                        href="{{ route('dashboard', ['tab' => 'diagnosis']) }}"
+                                        class="h-9 inline-flex items-center rounded-lg border border-[#E6DEC8] bg-white px-3 text-[12px] font-medium text-[#2F4F4A] hover:bg-[#FAF6EE]"
+                                    >
+                                        Reset
+                                    </a>
+                                @endif
+                            </form>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-[#E6DEC8] text-left">
+                                <thead class="bg-[#A3C6BE]/25 text-[#1F3632]">
+                                    <tr>
+                                        <th scope="col" class="px-4 py-3 text-[12px] font-semibold w-24">Kode</th>
+                                        <th scope="col" class="px-4 py-3 text-[12px] font-semibold">Nama Diagnosis Asli</th>
+                                        <th scope="col" class="px-4 py-3 text-[12px] font-semibold">Keterangan Klinis (ID)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-[#E6DEC8] bg-white text-[12.5px]">
+                                    @forelse ($clinicalDiagnoses as $diag)
+                                        <tr class="hover:bg-[#FAF6EE] transition-colors">
+                                            <td class="px-4 py-3 align-top">
+                                                <span class="inline-block rounded-md bg-[#2F4F4A] px-2 py-0.5 font-mono text-[11.5px] font-semibold text-white">
+                                                    {{ $diag->kode_drg }}
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-3 align-top font-medium text-[#1F3632]">
+                                                {{ $diag->name_diagnosis }}
+                                            </td>
+                                            <td class="px-4 py-3 align-top text-[#2F4F4A] leading-relaxed">
+                                                {{ $diag->keterangan_indonesia ?: '— Belum ada keterangan —' }}
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="3" class="px-4 py-8 text-center text-[13px] text-[#2F4F4A]">
+                                                Data diagnosis tidak ditemukan.
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+
+                        @if ($clinicalDiagnoses->hasPages())
+                            <div class="px-5 py-3.5 border-t border-[#E6DEC8] bg-[#FAF6EE]">
+                                {{ $clinicalDiagnoses->links() }}
+                            </div>
+                        @endif
+                    </section>
+                </div>
             </main>
         </div>
     </div>
@@ -526,7 +648,7 @@
             let currentProvider = 'ALL';
             let currentDrg = 'ALL';
             let currentWhatIfPct = 15;
-            let activeTab = 1;
+            let activeTab = @json($activeTab === 'diagnosis' ? 3 : 1);
             let latestData = null;
 
             let nyMap = null;
@@ -559,26 +681,41 @@
 
             function switchTab(tabNumber) {
                 activeTab = tabNumber;
-                const p1 = document.getElementById('tabPanel1');
-                const p2 = document.getElementById('tabPanel2');
-                const b1 = document.getElementById('tabBtn1');
-                const b2 = document.getElementById('tabBtn2');
+                const panels = [
+                    document.getElementById('tabPanel1'),
+                    document.getElementById('tabPanel2'),
+                    document.getElementById('tabPanel3'),
+                ];
+                const buttons = [
+                    document.getElementById('tabBtn1'),
+                    document.getElementById('tabBtn2'),
+                    document.getElementById('tabBtn3'),
+                ];
+                const guides = [
+                    document.getElementById('guidePanel1'),
+                    document.getElementById('guidePanel2'),
+                    document.getElementById('guidePanel3'),
+                ];
+
+                panels.forEach((panel, index) => {
+                    panel.classList.toggle('hidden', index + 1 !== tabNumber);
+                });
+                guides.forEach((guide, index) => {
+                    guide.classList.toggle('hidden', index + 1 !== tabNumber);
+                });
+                buttons.forEach((button, index) => {
+                    const isActive = index + 1 === tabNumber;
+                    button.classList.toggle('border-[#D47A1C]', isActive);
+                    button.classList.toggle('text-[#1F3632]', isActive);
+                    button.classList.toggle('font-semibold', isActive);
+                    button.classList.toggle('border-transparent', !isActive);
+                    button.classList.toggle('text-[#2F4F4A]', !isActive);
+                    button.classList.toggle('font-medium', !isActive);
+                });
 
                 if (tabNumber === 1) {
-                    p1.classList.remove('hidden');
-                    p2.classList.add('hidden');
-                    b1.classList.add('border-[#D47A1C]', 'text-[#1F3632]', 'font-semibold');
-                    b1.classList.remove('border-transparent', 'text-[#2F4F4A]', 'font-medium');
-                    b2.classList.remove('border-[#D47A1C]', 'text-[#1F3632]', 'font-semibold');
-                    b2.classList.add('border-transparent', 'text-[#2F4F4A]', 'font-medium');
                     if (nyMap) setTimeout(() => nyMap.invalidateSize(), 100);
-                } else {
-                    p1.classList.add('hidden');
-                    p2.classList.remove('hidden');
-                    b2.classList.add('border-[#D47A1C]', 'text-[#1F3632]', 'font-semibold');
-                    b2.classList.remove('border-transparent', 'text-[#2F4F4A]', 'font-medium');
-                    b1.classList.remove('border-[#D47A1C]', 'text-[#1F3632]', 'font-semibold');
-                    b1.classList.add('border-transparent', 'text-[#2F4F4A]', 'font-medium');
+                } else if (tabNumber === 2) {
                     if (latestData) renderTab2(latestData);
                 }
             }
@@ -1142,9 +1279,25 @@
                 document.getElementById('activeScopeLabel').textContent = `${regionText} • ${drgLabel}`;
             }
 
+            function updateDataRefreshStatus(updatedAt) {
+                const status = document.getElementById('dataUpdateStatus');
+                if (!updatedAt) {
+                    status.textContent = 'Belum ada data yang diperbarui.';
+                    return;
+                }
+
+                const formattedDate = new Intl.DateTimeFormat('id-ID', {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                }).format(new Date(updatedAt));
+                status.textContent = `Terakhir diperbarui: ${formattedDate}`;
+            }
+
             async function fetchDashboardData() {
                 const loader = document.getElementById('loadingIndicator');
+                const refreshButton = document.getElementById('refreshDashboardBtn');
                 loader.classList.remove('hidden');
+                refreshButton.disabled = true;
 
                 const params = new URLSearchParams();
                 if (currentHrr && currentHrr !== 'ALL') params.set('hrr', currentHrr);
@@ -1160,6 +1313,7 @@
                     const data = await response.json();
                     latestData = data;
 
+                    updateDataRefreshStatus(data.data_updated_at);
                     updateKpisAndClinicalBox(data);
                     renderMapCities(data.map_cities);
                     renderDrilldownChart(data.drilldown);
@@ -1170,8 +1324,10 @@
                     }
                 } catch (err) {
                     console.error(err);
+                    document.getElementById('dataUpdateStatus').textContent = 'Gagal memuat data. Silakan coba refresh kembali.';
                 } finally {
                     loader.classList.add('hidden');
+                    refreshButton.disabled = false;
                 }
             }
 
@@ -1201,6 +1357,7 @@
 
             document.addEventListener('DOMContentLoaded', () => {
                 initMap();
+                if (activeTab !== 1) switchTab(activeTab);
                 setTimeout(() => nyMap.invalidateSize(), 100);
                 fetchDashboardData();
 

@@ -24,155 +24,162 @@
         </style>
     @endpush
 
-    <div class="min-h-screen bg-[#FAF6EE] text-[#1F3632] flex flex-col">
-        {{-- Header Atas --}}
-        <header class="bg-white border-b border-[#E6DEC8] sticky top-0 z-30">
-            <div class="px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+    <div class="min-h-screen bg-[#FAF6EE] text-[#1F3632] flex flex-col lg:flex-row">
+        {{-- Sidebar Filter Kiri (#2F4F4A) --}}
+        <aside class="w-full lg:w-[280px] lg:min-h-screen lg:shrink-0 bg-[#2F4F4A] text-[#FAF6EE] p-5 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#1F3632]/20">
+            <div class="space-y-5">
+                <div class="flex items-center gap-3 pb-3.5 border-b border-[#A3C6BE]/20">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-white" aria-hidden="true">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 21a8 8 0 0 0-16 0" />
+                            <circle cx="12" cy="8" r="4" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-[13px] font-semibold text-white">{{ auth()->user()->name }}</p>
+                        <p class="text-[12px] font-medium text-[#A3C6BE] capitalize">Role: {{ auth()->user()->role }}</p>
+                    </div>
+                </div>
+
+                <div class="pb-3.5 border-b border-[#A3C6BE]/20">
+                    <h2 class="text-[15px] font-semibold text-white">Filter Data Pelayanan</h2>
+                    <p class="mt-0.5 text-[12px] text-[#A3C6BE]">Sesuaikan wilayah &amp; diagnosis</p>
+                </div>
+
+                {{-- Filter 1: Kota (Provider City) --}}
                 <div>
-                    <p class="text-[12px] font-medium text-[#2F4F4A]">
-                        Sistem Informasi Eksekutif • Dataset CMS New York
-                    </p>
-                    <h1 class="text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-[#1F3632]">
-                        Pelayanan Rawat Inap &amp; Pembiayaan Rumah Sakit (NY)
-                    </h1>
+                    <label for="cityFilter" class="block text-[12px] font-medium text-[#A3C6BE] mb-1.5">
+                        1. Kota (Provider City)
+                    </label>
+                    <select
+                        id="cityFilter"
+                        class="block w-full h-10 rounded-lg border border-[#A3C6BE]/30 bg-[#1F3632] px-3 text-[12.5px] text-white focus:border-[#D47A1C] focus:outline-none focus:ring-1 focus:ring-[#D47A1C]"
+                    >
+                        <option value="ALL">Semua Kota di NY</option>
+                        @foreach ($cities as $cityName)
+                            <option value="{{ $cityName }}">{{ $cityName }}</option>
+                        @endforeach
+                    </select>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-3">
-                    <div class="text-left sm:text-right pr-3 border-r border-[#E6DEC8]">
-                        <p class="text-[13px] font-semibold text-[#1F3632]">{{ auth()->user()->name }}</p>
-                        <p class="text-[12px] font-medium text-[#2F4F4A] capitalize">Role: {{ auth()->user()->role }}</p>
-                    </div>
+                {{-- Filter 2: Diagnosis Penyakit (Name_Diagnosis) --}}
+                <div>
+                    <label for="diagnosisSearch" class="block text-[12px] font-medium text-[#A3C6BE] mb-1.5">
+                        2. Diagnosis Penyakit (DRG)
+                    </label>
+                    <input
+                        id="diagnosisSearch"
+                        type="text"
+                        placeholder="Cari kode DRG / nama..."
+                        class="mb-2.5 block w-full h-10 rounded-lg border border-[#A3C6BE]/30 bg-[#1F3632] px-3 text-[12.5px] text-white placeholder-[#A3C6BE]/60 focus:border-[#D47A1C] focus:outline-none focus:ring-1 focus:ring-[#D47A1C]"
+                    />
 
-                    @if (auth()->user()->isAdmin())
-                        <a
-                            href="{{ route('admin.dashboard') }}"
-                            class="inline-flex items-center rounded-lg border border-[#2F4F4A] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#2F4F4A] hover:bg-[#2F4F4A] hover:text-white transition-colors"
-                        >
-                            Kembali ke Panel Admin
-                        </a>
-                    @endif
-
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button
-                            type="submit"
-                            class="inline-flex items-center rounded-lg bg-[#2F4F4A] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#1F3632] transition-colors"
-                        >
-                            Keluar
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-            {{-- Navigasi Tab Utama --}}
-            <nav class="px-6 flex items-center gap-7 border-t border-[#E6DEC8] bg-[#FAF6EE]/70" aria-label="Navigasi Dashboard">
-                <button
-                    type="button"
-                    id="tabBtn1"
-                    onclick="switchTab(1)"
-                    class="py-3 text-[13px] font-semibold border-b-2 border-[#D47A1C] text-[#1F3632] transition-colors"
-                >
-                    Tab 1: Ringkasan Eksekutif &amp; Sebaran
-                </button>
-                <button
-                    type="button"
-                    id="tabBtn2"
-                    onclick="switchTab(2)"
-                    class="py-3 text-[13px] font-medium border-b-2 border-transparent text-[#2F4F4A] hover:text-[#1F3632] transition-colors"
-                >
-                    Tab 2: Simulasi What-If &amp; Disparitas Tarif
-                </button>
-            </nav>
-        </header>
-
-        {{-- Konten Utama: Sidebar Filter Kiri + Area Visualisasi Kanan --}}
-        <div class="flex-1 flex flex-col lg:flex-row">
-            {{-- Sidebar Filter Kiri (#2F4F4A) --}}
-            <aside class="w-full lg:w-[280px] lg:shrink-0 bg-[#2F4F4A] text-[#FAF6EE] p-5 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#1F3632]/20">
-                <div class="space-y-5">
-                    <div class="pb-3.5 border-b border-[#A3C6BE]/20">
-                        <h2 class="text-[15px] font-semibold text-white">Filter Data Pelayanan</h2>
-                        <p class="mt-0.5 text-[12px] text-[#A3C6BE]">Sesuaikan wilayah &amp; diagnosis</p>
-                    </div>
-
-                    {{-- Filter 1: Kota (Provider City) --}}
-                    <div>
-                        <label for="cityFilter" class="block text-[12px] font-medium text-[#A3C6BE] mb-1.5">
-                            1. Kota (Provider City)
+                    <div id="diagnosisList" class="sidebar-scroll max-h-72 overflow-y-auto space-y-1 pr-1">
+                        <label class="diagnosis-item flex items-start gap-2 rounded-lg px-2.5 py-2 cursor-pointer hover:bg-[#1F3632]/70 transition-colors" data-search="semua diagnosis all">
+                            <input
+                                type="radio"
+                                name="diagnosis_filter"
+                                value="ALL"
+                                checked
+                                class="mt-0.5 text-[#D47A1C] bg-[#1F3632] border-[#A3C6BE]/50 focus:ring-[#D47A1C]"
+                            />
+                            <span class="text-[12px] font-medium text-white">Semua Diagnosis Penyakit</span>
                         </label>
-                        <select
-                            id="cityFilter"
-                            class="block w-full h-10 rounded-lg border border-[#A3C6BE]/30 bg-[#1F3632] px-3 text-[12.5px] text-white focus:border-[#D47A1C] focus:outline-none focus:ring-1 focus:ring-[#D47A1C]"
-                        >
-                            <option value="ALL">Semua Kota di NY</option>
-                            @foreach ($cities as $cityName)
-                                <option value="{{ $cityName }}">{{ $cityName }}</option>
-                            @endforeach
-                        </select>
-                    </div>
 
-                    {{-- Filter 2: Diagnosis Penyakit (Name_Diagnosis) --}}
-                    <div>
-                        <label for="diagnosisSearch" class="block text-[12px] font-medium text-[#A3C6BE] mb-1.5">
-                            2. Diagnosis Penyakit (DRG)
-                        </label>
-                        <input
-                            id="diagnosisSearch"
-                            type="text"
-                            placeholder="Cari kode DRG / nama..."
-                            class="mb-2.5 block w-full h-10 rounded-lg border border-[#A3C6BE]/30 bg-[#1F3632] px-3 text-[12.5px] text-white placeholder-[#A3C6BE]/60 focus:border-[#D47A1C] focus:outline-none focus:ring-1 focus:ring-[#D47A1C]"
-                        />
-
-                        <div id="diagnosisList" class="sidebar-scroll max-h-72 overflow-y-auto space-y-1 pr-1">
-                            <label class="diagnosis-item flex items-start gap-2 rounded-lg px-2.5 py-2 cursor-pointer hover:bg-[#1F3632]/70 transition-colors" data-search="semua diagnosis all">
+                        @foreach ($diagnoses as $diag)
+                            <label
+                                class="diagnosis-item flex items-start gap-2 rounded-lg px-2.5 py-2 cursor-pointer hover:bg-[#1F3632]/70 transition-colors"
+                                data-search="{{ strtolower($diag->kode_drg . ' ' . $diag->name_diagnosis) }}"
+                            >
                                 <input
                                     type="radio"
                                     name="diagnosis_filter"
-                                    value="ALL"
-                                    checked
+                                    value="{{ $diag->kode_drg }}"
                                     class="mt-0.5 text-[#D47A1C] bg-[#1F3632] border-[#A3C6BE]/50 focus:ring-[#D47A1C]"
                                 />
-                                <span class="text-[12px] font-medium text-white">Semua Diagnosis Penyakit</span>
+                                <span class="text-[12px] leading-snug text-[#FAF6EE]/90">
+                                    <span class="font-semibold text-[#A3C6BE]">{{ $diag->kode_drg }}</span>
+                                    — {{ $diag->name_diagnosis }}
+                                </span>
                             </label>
-
-                            @foreach ($diagnoses as $diag)
-                                <label
-                                    class="diagnosis-item flex items-start gap-2 rounded-lg px-2.5 py-2 cursor-pointer hover:bg-[#1F3632]/70 transition-colors"
-                                    data-search="{{ strtolower($diag->kode_drg . ' ' . $diag->name_diagnosis) }}"
-                                >
-                                    <input
-                                        type="radio"
-                                        name="diagnosis_filter"
-                                        value="{{ $diag->kode_drg }}"
-                                        class="mt-0.5 text-[#D47A1C] bg-[#1F3632] border-[#A3C6BE]/50 focus:ring-[#D47A1C]"
-                                    />
-                                    <span class="text-[12px] leading-snug text-[#FAF6EE]/90">
-                                        <span class="font-semibold text-[#A3C6BE]">{{ $diag->kode_drg }}</span>
-                                        — {{ $diag->name_diagnosis }}
-                                    </span>
-                                </label>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    {{-- Tombol Reset Filter --}}
-                    <div class="pt-1">
-                        <button
-                            type="button"
-                            id="resetFilterBtn"
-                            onclick="resetAllFilters()"
-                            class="w-full h-10 rounded-lg bg-[#D47A1C] px-4 text-[13px] font-semibold text-white hover:bg-[#B86614] transition-colors"
-                        >
-                            Reset Filter
-                        </button>
+                        @endforeach
                     </div>
                 </div>
 
-                <div class="mt-8 pt-4 border-t border-[#A3C6BE]/20 text-[12px] text-[#A3C6BE]">
-                    <p class="font-medium text-white">Cakupan Aktif</p>
-                    <p id="activeScopeLabel" class="mt-0.5 leading-relaxed">Seluruh Wilayah NY • Semua Diagnosis</p>
+                {{-- Tombol Reset Filter --}}
+                <div class="pt-1">
+                    <button
+                        type="button"
+                        id="resetFilterBtn"
+                        onclick="resetAllFilters()"
+                        class="w-full h-10 rounded-lg bg-[#D47A1C] px-4 text-[13px] font-semibold text-white hover:bg-[#B86614] transition-colors"
+                    >
+                        Reset Filter
+                    </button>
                 </div>
-            </aside>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-[#A3C6BE]/20 text-[12px] text-[#A3C6BE]">
+                <p class="font-medium text-white">Cakupan Aktif</p>
+                <p id="activeScopeLabel" class="mt-0.5 leading-relaxed">Seluruh Wilayah NY • Semua Diagnosis</p>
+            </div>
+        </aside>
+
+        <div class="min-w-0 flex-1 flex flex-col">
+            {{-- Header Atas --}}
+            <header class="bg-white border-b border-[#E6DEC8] sticky top-0 z-30">
+                <div class="px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                    <div>
+                        <p class="text-[12px] font-medium text-[#2F4F4A]">
+                            Sistem Informasi Eksekutif • Dataset CMS New York
+                        </p>
+                        <h1 class="text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-[#1F3632]">
+                            Pelayanan Rawat Inap &amp; Pembiayaan Rumah Sakit (NY)
+                        </h1>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        @if (auth()->user()->isAdmin())
+                            <a
+                                href="{{ route('admin.dashboard') }}"
+                                class="inline-flex items-center rounded-lg border border-[#2F4F4A] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#2F4F4A] hover:bg-[#2F4F4A] hover:text-white transition-colors"
+                            >
+                                Kembali ke Panel Admin
+                            </a>
+                        @endif
+
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button
+                                type="submit"
+                                class="inline-flex items-center rounded-lg bg-[#2F4F4A] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#1F3632] transition-colors"
+                            >
+                                Keluar
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                {{-- Navigasi Tab Utama --}}
+                <nav class="px-6 flex items-center gap-7 border-t border-[#E6DEC8] bg-[#FAF6EE]/70" aria-label="Navigasi Dashboard">
+                    <button
+                        type="button"
+                        id="tabBtn1"
+                        onclick="switchTab(1)"
+                        class="py-3 text-[13px] font-semibold border-b-2 border-[#D47A1C] text-[#1F3632] transition-colors"
+                    >
+                        Tab 1: Ringkasan Eksekutif &amp; Sebaran
+                    </button>
+                    <button
+                        type="button"
+                        id="tabBtn2"
+                        onclick="switchTab(2)"
+                        class="py-3 text-[13px] font-medium border-b-2 border-transparent text-[#2F4F4A] hover:text-[#1F3632] transition-colors"
+                    >
+                        Tab 2: Simulasi What-If &amp; Disparitas Tarif
+                    </button>
+                </nav>
+            </header>
 
             {{-- Area Konten Utama --}}
             <main class="flex-1 p-5 sm:p-6 space-y-5 overflow-x-hidden">
@@ -230,7 +237,7 @@
                             <div class="rounded-xl bg-white border border-[#E6DEC8] shadow-[0_1px_3px_rgba(47,79,74,0.06)] p-5 flex flex-col justify-between">
                                 <p class="text-[12px] font-medium text-[#2F4F4A]">Realisasi Pembayaran Aktual</p>
                                 <div class="mt-2">
-                                    <p id="kpiPembayaranShort" class="text-[26px] sm:text-[28px] font-bold tabular-nums tracking-tight text-[#1F3632]">—</p>
+                                    <p id="kpiPembayaranShort" class="text-[26px] sm:text-[28px] font-bold tabular-nums tracking-tight text-emerald-500">—</p>
                                     <p id="kpiPembayaranFull" class="mt-0.5 text-[12px] tabular-nums text-[#2F4F4A]">$0</p>
                                 </div>
                             </div>
@@ -238,7 +245,7 @@
                             <div class="rounded-xl bg-white border border-[#E6DEC8] shadow-[0_1px_3px_rgba(47,79,74,0.06)] p-5 flex flex-col justify-between">
                                 <p class="text-[12px] font-medium text-[#2F4F4A]">Total Selisih Tagihan</p>
                                 <div class="mt-2">
-                                    <p id="kpiSelisihShort" class="text-[26px] sm:text-[28px] font-bold tabular-nums tracking-tight text-[#D47A1C]">—</p>
+                                    <p id="kpiSelisihShort" class="text-[26px] sm:text-[28px] font-bold tabular-nums tracking-tight text-red-600">—</p>
                                     <p id="kpiSelisihFull" class="mt-0.5 text-[12px] tabular-nums text-[#2F4F4A]">$0</p>
                                 </div>
                             </div>
@@ -1194,6 +1201,7 @@
 
             document.addEventListener('DOMContentLoaded', () => {
                 initMap();
+                setTimeout(() => nyMap.invalidateSize(), 100);
                 fetchDashboardData();
 
                 document.getElementById('cityFilter').addEventListener('change', (e) => {

@@ -74,28 +74,51 @@ class HospitalEtlSeeder extends Seeder
         }
 
         // 4. Import Fact_Pelayanan_Inpatient.csv
-        DB::table('fact_pelayanan_inpatients')->truncate();
+        DB::table('fact_pelayanan_inpatients')->delete();
         $factRows = $this->readCsv(database_path('seeders/data/Fact_Pelayanan_Inpatient.csv'));
         $factBatch = [];
+        $skipped = 0;
 
         foreach ($factRows as $row) {
-            $providerId = trim($row['Provider Id'] ?? '');
-            $kodeDrg = str_pad(trim($row['Kode_DRG'] ?? ''), 3, '0', STR_PAD_LEFT);
+            $providerId = trim((string) ($row['Provider Id'] ?? $row['Provider_Id'] ?? ''));
+            $rawKode = trim((string) ($row['Kode_DRG'] ?? $row['Kode DRG'] ?? ''));
+            $kodeDrg = str_pad($rawKode, 3, '0', STR_PAD_LEFT);
 
-            if (!isset($rsData[$providerId]) || !isset($diagData[$kodeDrg])) {
+            if ($providerId === '' || $rawKode === '' || !isset($rsData[$providerId]) || !isset($diagData[$kodeDrg])) {
+                $skipped++;
                 continue;
             }
+
+            $totalDischarges = (int) $this->parseNumber($row['Total Discharges'] ?? $row['Total_Discharges'] ?? 0);
+            $avgCoveredCharges = $this->parseNumber($row['Average Covered Charges'] ?? $row['Average_Covered_Charges'] ?? 0);
+            $avgTotalPayments = $this->parseNumber($row['Average Total Payments'] ?? $row['Average_Total_Payments'] ?? 0);
+            $avgMedicarePayments = $this->parseNumber($row['Average Medicare Payments'] ?? $row['Average_Medicare_Payments'] ?? 0);
+
+            $rawTagihan = $row['Total_Tagihan_RS'] ?? $row['Total Tagihan RS'] ?? null;
+            $totalTagihanRs = ($rawTagihan !== null && trim((string) $rawTagihan) !== '')
+                ? $this->parseNumber($rawTagihan)
+                : round($totalDischarges * $avgCoveredCharges, 2);
+
+            $rawPembayaran = $row['Total_Pembayaran_Aktual'] ?? $row['Total Pembayaran Aktual'] ?? null;
+            $totalPembayaranAktual = ($rawPembayaran !== null && trim((string) $rawPembayaran) !== '')
+                ? $this->parseNumber($rawPembayaran)
+                : round($totalDischarges * $avgTotalPayments, 2);
+
+            $rawSelisih = $row['Selisih_Tagihan'] ?? $row['Selisih Tagihan'] ?? null;
+            $selisihTagihan = ($rawSelisih !== null && trim((string) $rawSelisih) !== '')
+                ? $this->parseNumber($rawSelisih)
+                : round($totalTagihanRs - $totalPembayaranAktual, 2);
 
             $factBatch[] = [
                 'provider_id' => $providerId,
                 'kode_drg' => $kodeDrg,
-                'total_discharges' => (int) ($row['Total Discharges'] ?? 0),
-                'average_covered_charges' => (float) ($row['Average Covered Charges'] ?? 0),
-                'average_total_payments' => (float) ($row['Average Total Payments'] ?? 0),
-                'average_medicare_payments' => (float) ($row['Average Medicare Payments'] ?? 0),
-                'total_tagihan_rs' => (float) ($row['Total_Tagihan_RS'] ?? 0),
-                'total_pembayaran_aktual' => (float) ($row['Total_Pembayaran_Aktual'] ?? 0),
-                'selisih_tagihan' => (float) ($row['Selisih_Tagihan'] ?? 0),
+                'total_discharges' => $totalDischarges,
+                'average_covered_charges' => $avgCoveredCharges,
+                'average_total_payments' => $avgTotalPayments,
+                'average_medicare_payments' => $avgMedicarePayments,
+                'total_tagihan_rs' => $totalTagihanRs,
+                'total_pembayaran_aktual' => $totalPembayaranAktual,
+                'selisih_tagihan' => $selisihTagihan,
                 'created_at' => now(),
                 'updated_at' => now(),
             ];
@@ -108,6 +131,21 @@ class HospitalEtlSeeder extends Seeder
         if (!empty($factBatch)) {
             DB::table('fact_pelayanan_inpatients')->insert($factBatch);
         }
+
+        if ($this->command && $skipped > 0) {
+            $this->command->warn("Baris Fact_Pelayanan_Inpatient dilewati: {$skipped}");
+        }
+    }
+
+    private function parseNumber(mixed $value): float
+    {
+        if ($value === null || $value === '') {
+            return 0.0;
+        }
+
+        $cleaned = str_replace(['$', ',', ' '], '', trim((string) $value));
+
+        return is_numeric($cleaned) ? (float) $cleaned : 0.0;
     }
 
     private function readCsv(string $path): array

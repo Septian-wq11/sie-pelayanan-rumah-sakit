@@ -479,6 +479,7 @@
                                 <h3 class="text-[15px] font-semibold text-[#1F3632] mb-3">
                                     Tagihan RS Aktual vs Proyeksi per Kota
                                 </h3>
+                                <div id="whatIfBillingLegend" class="mb-6 flex min-h-5 flex-wrap items-center justify-center gap-x-4 gap-y-2" role="group" aria-label="Legenda tagihan per kota"></div>
                                 <div class="relative w-full h-72 flex-1">
                                     <canvas id="whatIfBillingChart"></canvas>
                                 </div>
@@ -489,6 +490,7 @@
                                 <h3 class="text-[15px] font-semibold text-[#1F3632] mb-3">
                                     Volume Pasien Aktual vs Proyeksi per Kota
                                 </h3>
+                                <div id="whatIfVolumeLegend" class="mb-6 flex min-h-5 flex-wrap items-center justify-center gap-x-4 gap-y-2" role="group" aria-label="Legenda volume pasien per kota"></div>
                                 <div class="relative w-full h-72 flex-1">
                                     <canvas id="whatIfVolumeChart"></canvas>
                                 </div>
@@ -499,6 +501,7 @@
                                 <h3 class="text-[15px] font-semibold text-[#1F3632] mb-3">
                                     Korelasi Rata-Rata Tagihan vs Pembayaran RS
                                 </h3>
+                                <div id="whatIfBubbleLegend" class="mb-6 flex min-h-5 flex-wrap items-center justify-center gap-x-4 gap-y-2" role="group" aria-label="Legenda korelasi rumah sakit"></div>
                                 <div class="relative w-full h-72 flex-1">
                                     <canvas id="whatIfBubbleChart"></canvas>
                                 </div>
@@ -1042,6 +1045,38 @@
             // =====================================================
             // TAB 2: Simulasi What-If & Analisis Disparitas Tarif
             // =====================================================
+            function renderWhatIfLegend(chart, containerId) {
+                const container = document.getElementById(containerId);
+                container.replaceChildren();
+
+                chart.data.datasets.forEach((dataset, index) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'inline-flex items-center gap-2 text-[11px] font-medium text-[#1F3632] transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D47A1C]';
+                    button.setAttribute('aria-pressed', 'true');
+
+                    const swatch = document.createElement('span');
+                    swatch.className = 'h-3 w-10 rounded-[1px] border';
+                    swatch.style.backgroundColor = dataset.backgroundColor;
+                    swatch.style.borderColor = dataset.borderColor || dataset.backgroundColor;
+                    swatch.setAttribute('aria-hidden', 'true');
+
+                    const label = document.createElement('span');
+                    label.textContent = dataset.label || '';
+
+                    button.append(swatch, label);
+                    button.addEventListener('click', () => {
+                        const isVisible = chart.isDatasetVisible(index);
+                        chart.setDatasetVisibility(index, !isVisible);
+                        chart.update();
+                        button.setAttribute('aria-pressed', String(!isVisible));
+                        button.classList.toggle('opacity-40', isVisible);
+                    });
+
+                    container.append(button);
+                });
+            }
+
             function renderTab2(data) {
                 const factor = 1 + (currentWhatIfPct / 100);
                 const kpi = data.kpi;
@@ -1087,7 +1122,7 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { position: 'top', padding: 20, labels: { color: '#1F3632', font: { size: 11, weight: '500' } } },
+                            legend: { display: false },
                             tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatUsdFull(ctx.raw)}` } }
                         },
                         scales: {
@@ -1096,6 +1131,7 @@
                         }
                     }
                 });
+                renderWhatIfLegend(whatIfBillingChart, 'whatIfBillingLegend');
 
                 const ctxVolume = document.getElementById('whatIfVolumeChart').getContext('2d');
                 if (whatIfVolumeChart) whatIfVolumeChart.destroy();
@@ -1122,7 +1158,7 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { position: 'top', padding: 20, labels: { color: '#1F3632', font: { size: 11, weight: '500' } } },
+                            legend: { display: false },
                             tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatNumber(ctx.raw)} pasien` } }
                         },
                         scales: {
@@ -1131,6 +1167,7 @@
                         }
                     }
                 });
+                renderWhatIfLegend(whatIfVolumeChart, 'whatIfVolumeLegend');
 
                 const hospitals = data.what_if?.hospitals || [];
                 const maxHospDischarges = Math.max(...hospitals.map(h => h.total_discharges), 1);
@@ -1161,7 +1198,7 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { position: 'top', padding: 20, labels: { color: '#1F3632', font: { size: 11, weight: '500' } } },
+                            legend: { display: false },
                             tooltip: {
                                 callbacks: {
                                     title: (items) => {
@@ -1191,6 +1228,7 @@
                         }
                     }
                 });
+                renderWhatIfLegend(whatIfBubbleChart, 'whatIfBubbleLegend');
 
                 document.getElementById('disparityHospitalCount').textContent = `${formatNumber(hospitals.length)} rumah sakit`;
                 const tbody = document.getElementById('disparityTableBody');

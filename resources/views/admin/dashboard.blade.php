@@ -24,7 +24,7 @@
                         @csrf
                         <button
                             type="submit"
-                            class="inline-flex items-center rounded-lg border border-[#A3C6BE]/40 bg-transparent px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#1F3632] transition-colors"
+                            class="inline-flex items-center rounded-lg bg-red-600 px-4 py-2 text-[12px] font-semibold text-white hover:bg-red-700 transition-colors"
                         >
                             Keluar
                         </button>

@@ -171,7 +171,7 @@
                             @csrf
                             <button
                                 type="submit"
-                                class="inline-flex items-center rounded-lg bg-[#2F4F4A] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#1F3632] transition-colors"
+                                class="inline-flex items-center rounded-lg bg-red-600 px-4 py-2 text-[12px] font-semibold text-white hover:bg-red-700 transition-colors"
                             >
                                 Keluar
                             </button>
@@ -180,7 +180,7 @@
                 </div>
 
                 {{-- Navigasi Tab Utama --}}
-                <nav class="px-6 flex flex-wrap items-center gap-x-6 border-t border-[#E6DEC8] bg-[#FAF6EE]" aria-label="Navigasi Dashboard">
+                <nav class="px-6 flex flex-wrap items-center gap-x-6 border-t border-[#E6DEC8] bg-white" aria-label="Navigasi Dashboard">
                     <button
                         type="button"
                         id="tabBtn1"
@@ -1087,7 +1087,7 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { position: 'top', labels: { color: '#1F3632', font: { size: 11, weight: '500' } } },
+                            legend: { position: 'top', padding: 20, labels: { color: '#1F3632', font: { size: 11, weight: '500' } } },
                             tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatUsdFull(ctx.raw)}` } }
                         },
                         scales: {
@@ -1122,7 +1122,7 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { position: 'top', labels: { color: '#1F3632', font: { size: 11, weight: '500' } } },
+                            legend: { position: 'top', padding: 20, labels: { color: '#1F3632', font: { size: 11, weight: '500' } } },
                             tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatNumber(ctx.raw)} pasien` } }
                         },
                         scales: {
@@ -1161,7 +1161,7 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { position: 'top', labels: { color: '#1F3632', font: { size: 11, weight: '500' } } },
+                            legend: { position: 'top', padding: 20, labels: { color: '#1F3632', font: { size: 11, weight: '500' } } },
                             tooltip: {
                                 callbacks: {
                                     title: (items) => {
@@ -1181,12 +1181,10 @@
                         },
                         scales: {
                             x: {
-                                title: { display: true, text: 'Rata-Rata Tagihan RS ($)', color: '#2F4F4A', font: { size: 11, weight: '500' } },
                                 ticks: { color: '#2F4F4A', font: { size: 10 }, maxTicksLimit: 5, callback: (v) => formatUsdShort(v) },
                                 grid: { color: '#E6DEC8' }
                             },
                             y: {
-                                title: { display: true, text: 'Rata-Rata Pembayaran ($)', color: '#2F4F4A', font: { size: 11, weight: '500' } },
                                 ticks: { color: '#2F4F4A', font: { size: 10 }, maxTicksLimit: 5, callback: (v) => formatUsdShort(v) },
                                 grid: { color: '#E6DEC8' }
                             }
